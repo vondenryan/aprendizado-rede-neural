@@ -24,6 +24,14 @@ public class GradientDescentTrainer {
             for(Layer layer : network.getLayers()) {
                 updateWeights(layer, learningRate);
             }
+
+            try {
+                double error = lossFunction.mse(expected, network.forward(inputs));
+                System.out.println("\nEpoch: " + (contEpochs + 1));
+                System.out.println("Error: " + error);
+            } catch(Exception e) {
+                e.printStackTrace();
+            }
         }
     }
 
