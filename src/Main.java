@@ -1,28 +1,29 @@
 import java.util.Arrays;
+import java.util.Random;
 
 import nn.Layer;
 import nn.LossFunction;
 import nn.NeuralNetwork;
 import nn.Neuron;
 import training.BruteForceTrainer;
+import training.Dataset;
 import training.GradientDescentTrainer;
+import training.Sample;
 
 public class Main {
     public static void main(String[] args) throws Exception {
         BruteForceTrainer bruteForceTrainer = new BruteForceTrainer();
         GradientDescentTrainer gradientTrainer = new GradientDescentTrainer();
 
-        Neuron n1 = new Neuron(new double[]{0.5, -0.2}, 0.1);
-        Neuron n2 = new Neuron(new double[]{0.3, 0.8}, 0.1);
-        Neuron n3 = new Neuron(new double[]{0.7, -0.1}, 0.1);
-
-        Layer hidden = new Layer(new Neuron[]{n1, n2});
-        Layer output = new Layer(new Neuron[]{n3});
-
         NeuralNetwork network = new NeuralNetwork();
-        network.addLayer(hidden);
-        network.addLayer(output);
+        network.addLayer(new Layer(100, 100)); //hidden layer
+        network.addLayer(new Layer(100, 100)); //hidden layer
+        network.addLayer(new Layer(100, 100)); //hidden layer
+        network.addLayer(new Layer(100, 100)); //hidden layer
+        network.addLayer(new Layer(2, 100)); //output layer
 
-        gradientTrainer.train(network, new double[]{1, 1}, new double[]{0.7, 0.8}, 100_000, 0.01);
+        Dataset dataset = new Dataset();
+
+        gradientTrainer.train(network, dataset, 500_000, 0.01);
     }
 }

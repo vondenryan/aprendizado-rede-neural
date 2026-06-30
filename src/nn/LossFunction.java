@@ -16,7 +16,7 @@ public class LossFunction {
 
             return errorMedium / expected.length;
         } else {
-            throw new Exception("Expected and predicted array size differs");
+            throw new Exception("Expected and predicted arrays sizes differs");
         }
     }
 }

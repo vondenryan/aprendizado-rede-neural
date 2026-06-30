@@ -5,32 +5,35 @@ import nn.LossFunction;
 import nn.NeuralNetwork;
 import nn.Neuron;
 
+import java.util.Arrays;
+
 public class GradientDescentTrainer {
     private final LossFunction lossFunction = new LossFunction();
 
-    public void train(NeuralNetwork network, double[] inputs, double[] expected, int epochs, double learningRate) {
+    public void train(NeuralNetwork network, Dataset dataset, int epochs, double learningRate) {
         for(int contEpochs = 0; contEpochs < epochs; contEpochs++) {
-            network.forward(inputs);
+            for(Sample sample : dataset.getSamples()) {
+                double[] inputs = sample.getInputs();
+                double[] expected = sample.getExpectedOutputs();
 
-            calculateOutputLayerDeltas(network.getLastLayer(), expected);
+                network.forward(inputs);
 
-            for(int i = network.getLayers().size() - 2; i >= 0; i--) {
-                Layer current = network.getLayers().get(i);
-                Layer next = network.getLayers().get(i + 1);
+                calculateOutputLayerDeltas(network.getLastLayer(), expected);
 
-                calculateHiddenLayerDeltas(current, next);
-            }
+                for(int i = network.getLayers().size() - 2; i >= 0; i--) {
+                    Layer current = network.getLayers().get(i);
+                    Layer next = network.getLayers().get(i + 1);
 
-            for(Layer layer : network.getLayers()) {
-                updateWeights(layer, learningRate);
-            }
+                    calculateHiddenLayerDeltas(current, next);
+                }
 
-            try {
-                double error = lossFunction.mse(expected, network.forward(inputs));
+                for(Layer layer : network.getLayers()) {
+                    updateWeights(layer, learningRate);
+                }
+
                 System.out.println("\nEpoch: " + (contEpochs + 1));
-                System.out.println("Error: " + error);
-            } catch(Exception e) {
-                e.printStackTrace();
+                double[] otpt = network.forward(inputs);
+                System.out.println(Arrays.toString(otpt));
             }
         }
     }
