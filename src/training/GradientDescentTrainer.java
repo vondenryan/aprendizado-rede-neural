@@ -2,8 +2,6 @@ package training;
 
 import nn.*;
 
-import java.util.Arrays;
-
 public class GradientDescentTrainer {
     private final LossFunction lossFunction = new LossFunction();
 

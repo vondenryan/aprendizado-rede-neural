@@ -14,7 +14,7 @@ public class Matrix {
     public Matrix(double[][] values) {
         this.values = values;
     }
-
+    
     @Override
     public String toString() {
         StringBuilder matrixString = new StringBuilder();
@@ -29,6 +29,8 @@ public class Matrix {
         return matrixString.toString();
     }
 
+    // --===[ Utilitarias ]===--
+
     public static Matrix random(int rows, int cols) {
         Matrix result = new Matrix(rows, cols);
 
@@ -39,6 +41,64 @@ public class Matrix {
         }
 
         return result;
+    }
+
+    public static Matrix zeros(int rows, int cols) {
+        Matrix result = new Matrix(rows, cols);
+
+        for(int i = 0; i < rows; i++) {
+            for(int j = 0; j < cols; j++) {
+                result.set(i, j, 0);
+            }
+        }
+
+        return result;
+    }
+
+    public static Matrix ones(int rows, int cols) {
+        Matrix result = new Matrix(rows, cols);
+
+        for(int i = 0; i < rows; i++) {
+            for(int j = 0; j < cols; j++) {
+                result.set(i, j, 1);
+            }
+        }
+
+        return result;
+    }
+
+    public static Matrix identity(int size) {
+        Matrix result = new Matrix(size, size);
+
+        for(int i = 0; i < size; i++) {
+            result.set(i, i, 1);
+        }
+
+        return result;
+    }
+
+    public static Matrix column(double...valuesArr) {
+        Matrix result = new Matrix(valuesArr.length, 1);
+
+        for(int i = 0; i < valuesArr.length; i++) {
+            result.set(i, 0, valuesArr[i]);
+        }
+
+        return result;
+    }
+
+    public static Matrix row(double...valuesArr) {
+        Matrix result = new Matrix(1, valuesArr.length);
+
+        for(int i = 0; i < valuesArr.length; i++) {
+            result.set(0, i, valuesArr[i]);
+        }
+
+        return result;
+    }
+
+    public Matrix copy() {
+        return new Matrix(values);
     }
 
     // --===[ Operações matemáticas ]===--
@@ -100,7 +160,7 @@ public class Matrix {
             for(int j = 0; j < other.getCols(); j++) {
                 result.set(i, j, 0);
 
-                for(int k = 0; k < getRows(); k++) {
+                for(int k = 0; k < getCols(); k++) {
                     result.set(i, j, result.get(i, j) + (get(i, k) * other.get(k, j)));
                 }
             }
