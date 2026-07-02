@@ -1,27 +1,29 @@
 package training;
 
-public class Sample {
-    private double[] inputs;
-    private double[] expectedOutputs;
+import nn.Matrix;
 
-    public Sample(double[] inputs, double[] expectedOutputs) {
+public class Sample {
+    private Matrix inputs;
+    private Matrix expectedOutputs;
+
+    public Sample(Matrix inputs, Matrix expectedOutputs) {
         this.inputs = inputs;
         this.expectedOutputs = expectedOutputs;
     }
 
-    public double[] getInputs() {
+    public Matrix getInputs() {
         return inputs;
     }
 
-    public void setInputs(double[] inputs) {
+    public void setInputs(Matrix inputs) {
         this.inputs = inputs;
     }
 
-    public double[] getExpectedOutputs() {
+    public Matrix getExpectedOutputs() {
         return expectedOutputs;
     }
 
-    public void setExpectedOutputs(double[] expectedOutputs) {
+    public void setExpectedOutputs(Matrix expectedOutputs) {
         this.expectedOutputs = expectedOutputs;
     }
 }

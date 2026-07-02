@@ -1,9 +1,6 @@
 package training;
 
-import nn.Layer;
-import nn.LossFunction;
-import nn.NeuralNetwork;
-import nn.Neuron;
+import nn.*;
 
 import java.util.Arrays;
 
@@ -13,8 +10,8 @@ public class GradientDescentTrainer {
     public void train(NeuralNetwork network, Dataset dataset, int epochs, double learningRate) {
         for(int contEpochs = 0; contEpochs < epochs; contEpochs++) {
             for(Sample sample : dataset.getSamples()) {
-                double[] inputs = sample.getInputs();
-                double[] expected = sample.getExpectedOutputs();
+                Matrix inputs = sample.getInputs();
+                Matrix expected = sample.getExpectedOutputs();
 
                 network.forward(inputs);
 
@@ -31,72 +28,74 @@ public class GradientDescentTrainer {
                     updateWeights(layer, learningRate);
                 }
 
-                System.out.println("\nEpoch: " + (contEpochs + 1));
-                double[] otpt = network.forward(inputs);
-                System.out.println(Arrays.toString(otpt));
+                if((contEpochs + 1) % 100_000 == 0) {
+                    try {
+                        Matrix otpt = network.forward(inputs);
+                        Matrix error = otpt.subtract(expected);
+
+                        System.out.println("\nEpoch: " + (contEpochs + 1));
+                        System.out.println("Error: " + error);
+                    } catch(Exception e) {
+                        e.printStackTrace();
+                    }
+                }
             }
         }
     }
 
-    private void calculateOutputLayerDeltas(Layer outputLayer, double[] expected) {
-        for(int cont = 0; cont < outputLayer.getNeurons().length; cont++) {
-            Neuron neuron = outputLayer.getNeurons()[cont];
-            double output = neuron.getLastOutput();
-            double target = expected[cont];
+    private void calculateOutputLayerDeltas(Layer outputLayer, Matrix expected) {
+        //pegando ultimo input
+        Matrix output = outputLayer.getLastOutput();
 
-            //calculando derivadas
-            double dError_dOutput = 2 * (output - target);
-            double dOutput_dSum = output * (1 - output);
+        //calculando o erro
+        Matrix error = output.subtract(expected);
 
-            //calculando delta
-            double delta = dError_dOutput * dOutput_dSum;
+        //calculando a derivada
+        Matrix derivative = output.map(outputLayer.getActivation()::derivative);
 
-            //salvando delta
-            neuron.setDelta(delta);
-        }
+        //calculando delta
+        Matrix delta = error.hadamard(derivative);
+
+        //atualizando o delta
+        outputLayer.setDelta(delta);
     }
 
     private void calculateHiddenLayerDeltas(Layer current, Layer next) {
-        for(int cont = 0; cont < current.getNeurons().length; cont++) {
-            Neuron neuron = current.getNeurons()[cont];
-            double propagatedError = 0;
+        //calculando os erros propagados
+        Matrix propagated =
+                next.getWeights()
+                .transpose()
+                .multiply(next.getDelta());
 
-            //calculando o erro propagado
-            for(int nextCont = 0; nextCont < next.getNeurons().length; nextCont++) {
-                Neuron nextNeuron = next.getNeurons()[nextCont];
+        //calculando as derivadas
+        Matrix derivative =
+                current.getLastOutput()
+                        .map(current.getActivation()::derivative);
 
-                propagatedError += nextNeuron.getWeights()[cont] * nextNeuron.getDelta();
-            }
+        //calculando o delta
+        Matrix delta = propagated.hadamard(derivative);
 
-            //calculando o delta
-            double delta = propagatedError * neuron.getLastOutput() * (1 - neuron.getLastOutput());
-
-            //salvando o delta
-            neuron.setDelta(delta);
-        }
+        //atualizando o delta
+        current.setDelta(delta);
     }
 
     private void updateWeights(Layer layer, double learningRate) {
-        for(int i = 0; i < layer.getNeurons().length; i++) {
-            Neuron neuron = layer.getNeurons()[i];
+        //calculando o gradiente
+        Matrix gradients =
+                layer.getDelta().multiply(layer.getLastInput().transpose());
 
-            //atualizando o bias
-            neuron.setBias(neuron.getBias() - learningRate * neuron.getDelta());
+        //calculando os novos pesos
+        Matrix newWeights =
+                layer.getWeights().subtract(gradients.multiply(learningRate));
 
-            //percorrendo todos os pesos
-            for(int j = 0; j < neuron.getWeights().length; j++) {
-                //pegando o input especifico do peso
-                double input = neuron.getLastInputs()[j];
+        //atualizando os pesos
+        layer.setWeights(newWeights);
 
-                //calculando o gradiente
-                double gradient = neuron.getDelta() * input;
+        //calculando o novo bias
+        Matrix newBias =
+                layer.getBias().subtract(layer.getDelta().multiply(learningRate));
 
-                //calculando o novo peso
-                double newWeight = neuron.getWeights()[j] - learningRate * gradient;
-
-                //definindo o novo peso
-                neuron.setWeight(j, newWeight);
-            }
-        }
+        //atualizando o bias
+        layer.setBias(newBias);
     }
 }

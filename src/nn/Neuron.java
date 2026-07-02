@@ -1,7 +1,7 @@
 package nn;
 
 public class Neuron {
-    private final Sigmoid sigmoid = new Sigmoid();
+    private final ActivationFunction activation = new Sigmoid();
 
     private double[] weights;
     private double bias;
@@ -23,7 +23,7 @@ public class Neuron {
             sum += weights[cont] * inputs[cont];
         }
 
-        double output = sigmoid.activate(sum);
+        double output = activation.activate(sum);
 
         lastInputs = inputs.clone();
         lastOutput = output;

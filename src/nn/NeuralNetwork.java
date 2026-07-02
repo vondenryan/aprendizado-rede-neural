@@ -6,8 +6,8 @@ import java.util.List;
 public class NeuralNetwork {
     private final List<Layer> layers = new ArrayList<>();
 
-    public double[] forward(double[] inputs) {
-        double[] current = inputs;
+    public Matrix forward(Matrix inputs) {
+        Matrix current = inputs;
 
         for(Layer layer : layers) {
             current = layer.forward(current);

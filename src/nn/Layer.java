@@ -4,45 +4,86 @@ import java.util.Random;
 
 public class Layer {
     private static final Random random = new Random();
-    private Neuron[] neurons;
 
-    public Layer(int neuronsCount, int entriesCount) {
-        //declaring the neurons storage vector
-        this.neurons = new Neuron[neuronsCount];
+    private Matrix weights;
+    private Matrix bias;
 
-        //initializing each neuron
-        for(int i = 0; i < neuronsCount; i++) {
-            //declaring weights vector
-            double[] weights = new double[entriesCount];
+    private Matrix lastInput;
+    private Matrix lastWeightedSum;
+    private Matrix lastOutput;
+    private Matrix delta;
 
-            //initializng the weights
-            for(int j = 0; j < entriesCount; j++) {
-                //initializing weights with random values between -1 and 1
-                weights[j] = random.nextDouble() * 2 - 1;
-            }
+    private final ActivationFunction activation;
 
-            //initializing neuron  bias
-            double bias = random.nextDouble() * 2 - 1;
+    public Layer(int neurons, int entries) {
+        weights = Matrix.random(neurons, entries);
+        bias = Matrix.random(neurons, 1);
 
-            neurons[i] = new Neuron(weights, bias);
-        }
+        this.activation = new Sigmoid();
     }
 
-    public double[] forward(double[] inputs) {
-        double[] outputs = new double[neurons.length];
+    public Matrix forward(Matrix inputs) {
+        Matrix weightedSum = weights.multiply(inputs);
+        weightedSum = weightedSum.add(bias);
 
-        for(int cont = 0; cont < neurons.length; cont++)  {
-            outputs[cont] = neurons[cont].forward(inputs);
-        }
+        Matrix output = weightedSum.map(activation::activate);
 
-        return outputs;
+        lastInput = inputs;
+        lastWeightedSum = weightedSum;
+        lastOutput = output;
+
+        return output;
     }
 
-    public Neuron[] getNeurons() {
-        return neurons;
+    public Matrix getWeights() {
+        return weights;
     }
 
-    public void setNeurons(Neuron[] neurons) {
-        this.neurons = neurons;
+    public void setWeights(Matrix weights) {
+        this.weights = weights;
+    }
+
+    public Matrix getBias() {
+        return bias;
+    }
+
+    public void setBias(Matrix bias) {
+        this.bias = bias;
+    }
+
+    public Matrix getLastInput() {
+        return lastInput;
+    }
+
+    public void setLastInput(Matrix lastInput) {
+        this.lastInput = lastInput;
+    }
+
+    public Matrix getLastWeightedSum() {
+        return lastWeightedSum;
+    }
+
+    public void setLastWeightedSum(Matrix lastWeightedSum) {
+        this.lastWeightedSum = lastWeightedSum;
+    }
+
+    public Matrix getLastOutput() {
+        return lastOutput;
+    }
+
+    public void setLastOutput(Matrix lastOutput) {
+        this.lastOutput = lastOutput;
+    }
+
+    public Matrix getDelta() {
+        return delta;
+    }
+
+    public void setDelta(Matrix delta) {
+        this.delta = delta;
+    }
+
+    public ActivationFunction getActivation() {
+        return activation;
     }
 }
